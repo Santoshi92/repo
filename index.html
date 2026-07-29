@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arc Testnet Community — Guestbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A101E;
+    --surface:#111B30;
+    --surface-2:#0D1626;
+    --border:#223151;
+    --border-soft:#182338;
+    --ink:#E9EEF9;
+    --ink-dim:#93A1C2;
+    --ink-faint:#5A6786;
+    --gold:#D8A24C;
+    --gold-dim:rgba(216,162,76,.14);
+    --teal:#3ED9A3;
+    --teal-dim:rgba(62,217,163,.14);
+    --danger:#E5646B;
+    --danger-dim:rgba(229,100,107,.14);
+    --role-novice:#8FE3B0;
+    --role-novice-dim:rgba(143,227,176,.14);
+    --role-inter:#3ED9A3;
+    --role-inter-dim:rgba(62,217,163,.14);
+    --role-advanced:#12B76A;
+    --role-advanced-dim:rgba(18,183,106,.16);
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(216,162,76,.07), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(62,217,163,.06), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  ::selection{background:var(--gold-dim);color:var(--gold);}
+  a{color:var(--gold);}
+  button{font-family:inherit;cursor:pointer;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    padding:14px 22px;
+    background:rgba(10,16,30,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    min-width:30px;height:30px;border-radius:8px;
+    padding:0 7px;
+    border:1px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+    letter-spacing:.03em;
+    color:var(--gold);background:var(--gold-dim);
+    flex:none;
+  }
+  .brand-sub{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;letter-spacing:.06em;
+    color:var(--ink-faint);
+    display:none;
+  }
+  .title-wrap{text-align:center;min-width:0;}
+  .title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(14px,2.6vw,22px);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .title-rule{
+    height:1px;width:64px;margin:6px auto 0;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    display:none;
+  }
+  .wallet-zone{display:flex;justify-content:flex-end;position:relative;}
+
+  /* connect buttons */
+  .connect-group{display:flex;gap:8px;}
+  .btn{
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--ink);
+    padding:9px 13px;
+    font-size:12.5px;
+    font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;
+    transition:border-color .15s, transform .1s, background .15s;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--gold);}
+  .btn:active{transform:translateY(1px);}
+  .btn[disabled]{opacity:.55;cursor:default;pointer-events:none;}
+  .btn-primary{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+  .dot{width:7px;height:7px;border-radius:50%;flex:none;}
+  .dot-metamask{background:#F6851B;}
+  .dot-okx{background:#0A0A0A;border:1px solid #fff;}
+
+  /* connected chip */
+  .wallet-chip{
+    display:flex;align-items:center;gap:9px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:6px 8px 6px 12px;
+  }
+  .chip-status{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none;box-shadow:0 0 0 3px var(--teal-dim);}
+  .chip-status.warn{background:var(--danger);box-shadow:0 0 0 3px var(--danger-dim);}
+  .chip-text{display:flex;flex-direction:column;line-height:1.25;}
+  .chip-addr{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;}
+  .chip-meta{font-size:10px;color:var(--ink-faint);letter-spacing:.02em;}
+  .chip-disconnect{
+    background:transparent;border:none;color:var(--ink-faint);
+    width:24px;height:24px;border-radius:6px;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .chip-disconnect:hover{color:var(--danger);background:var(--danger-dim);}
+  .net-warning{
+    position:absolute;top:calc(100% + 8px);right:0;
+    background:var(--surface);border:1px solid var(--danger);
+    border-radius:8px;padding:10px 12px;width:230px;
+    font-size:12px;color:var(--ink-dim);z-index:30;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);
+  }
+  .net-warning b{color:var(--danger);display:block;margin-bottom:4px;font-size:12px;}
+  .net-warning button{margin-top:8px;width:100%;justify-content:center;}
+
+  .install-hint{
+    position:absolute;top:calc(100% + 8px);right:0;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:8px;padding:12px;width:220px;
+    font-size:12px;color:var(--ink-dim);z-index:30;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);
+  }
+  .install-hint a{font-weight:600;}
+
+  /* ---------- Layout ---------- */
+  .layout{
+    flex:1;
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:20px;
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:18px;
+    min-height:0;
+  }
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+
+  /* ---------- Leaderboard ---------- */
+  .board-head{
+    padding:14px 16px 10px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--gold);margin:0 0 3px;
+  }
+  .board-head h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;margin:0;font-weight:600;
+  }
+  .board-list{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;}
+  .board-row{
+    display:flex;align-items:center;gap:10px;
+    padding:8px 8px;border-radius:8px;
+    border:1px solid transparent;
+  }
+  .board-row:hover{background:var(--surface-2);border-color:var(--border-soft);}
+  .rank{
+    width:22px;height:22px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;
+    border:1px solid var(--border);color:var(--ink-faint);
+  }
+  .rank.r1{border-color:var(--gold);color:var(--gold);}
+  .rank.r2{border-color:#C7CEDD;color:#C7CEDD;}
+  .rank.r3{border-color:#C08A55;color:#C08A55;}
+  .crown{width:15px;height:15px;flex:none;display:flex;align-items:center;justify-content:center;}
+  .crown svg{display:block;filter:drop-shadow(0 0 3px rgba(0,0,0,.35));}
+  .board-info{flex:1;min-width:0;}
+  .board-addr{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;}
+  .role-pill{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:9.5px;letter-spacing:.03em;
+    color:var(--role-novice);margin-top:2px;
+  }
+  .role-dot{width:5px;height:5px;border-radius:50%;background:var(--role-novice);}
+  .role-dot.novice{background:var(--role-novice);}
+  .role-dot.inter{background:var(--role-inter);}
+  .role-dot.advanced{background:var(--role-advanced);}
+  .role-pill.novice{color:var(--role-novice);}
+  .role-pill.inter{color:var(--role-inter);}
+  .role-pill.advanced{color:var(--role-advanced);}
+  .board-xp{
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+    color:var(--ink);flex:none;
+  }
+  .board-empty{padding:22px 16px;text-align:center;color:var(--ink-faint);font-size:12.5px;}
+
+  /* ---------- Chat column ---------- */
+  .chat-col{display:flex;flex-direction:column;min-height:0;}
+  .chat-head{
+    padding:14px 18px 10px;
+    border-bottom:1px solid var(--border-soft);
+    display:flex;align-items:baseline;justify-content:space-between;
+  }
+  .chat-head h2{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0;font-weight:600;}
+  .chat-count{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-faint);}
+
+  .chat-feed{
+    flex:1;overflow-y:auto;
+    padding:16px 18px;
+    display:flex;flex-direction:column;gap:10px;
+    min-height:360px;
+    max-height:56vh;
+  }
+  .feed-empty{
+    margin:auto;text-align:center;color:var(--ink-faint);font-size:13px;
+    display:flex;flex-direction:column;gap:6px;align-items:center;
+  }
+
+  /* ledger-stub message */
+  .entry{
+    position:relative;
+    display:flex;gap:12px;
+    padding:10px 14px 10px 16px;
+    background:var(--surface-2);
+    border:1px solid var(--border-soft);
+    border-left:2px dashed var(--border);
+    border-radius:8px;
+  }
+  .entry.mine{border-left-color:var(--gold);background:linear-gradient(180deg, var(--gold-dim), var(--surface-2) 60%);}
+  .stamp{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:10px;
+    color:var(--ink-faint);
+    background:var(--surface);
+  }
+  .stamp.novice{border-color:var(--role-novice);color:var(--role-novice);}
+  .stamp.inter{border-color:var(--role-inter);color:var(--role-inter);}
+  .stamp.advanced{border-color:var(--role-advanced);color:var(--role-advanced);}
+  .entry-body{flex:1;min-width:0;}
+  .entry-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;}
+  .entry-addr{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;}
+  .entry-addr.novice{color:var(--role-novice);}
+  .entry-addr.inter{color:var(--role-inter);}
+  .entry-addr.advanced{color:var(--role-advanced);}
+  .entry-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-faint);}
+  .entry-text{font-size:13.5px;line-height:1.5;color:var(--ink);word-wrap:break-word;white-space:pre-wrap;}
+  .entry-sig{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--ink-faint);margin-top:5px;opacity:.7;}
+  .entry-sig a{color:var(--ink-faint);}
+  .entry-sig .ok-tag{color:var(--role-inter);}
+
+  /* composer */
+  .composer{
+    border-top:1px solid var(--border-soft);
+    padding:14px 18px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .composer-row{display:flex;gap:10px;align-items:flex-end;}
+  .composer textarea{
+    flex:1;resize:none;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:10px 12px;
+    min-height:44px;max-height:120px;
+    outline:none;
+  }
+  .composer textarea:focus{border-color:var(--gold);}
+  .composer textarea::placeholder{color:var(--ink-faint);}
+  .send-btn{
+    background:var(--gold);color:#1B1304;
+    border:1px solid var(--gold);
+    border-radius:8px;padding:11px 16px;
+    font-weight:700;font-size:13px;flex:none;
+    display:flex;align-items:center;gap:6px;
+  }
+  .send-btn:hover{filter:brightness(1.06);}
+  .send-btn[disabled]{opacity:.45;pointer-events:none;}
+  .composer-foot{display:flex;justify-content:space-between;align-items:center;}
+  .composer-hint{font-size:11px;color:var(--ink-faint);}
+  .composer-hint.pending{color:var(--gold);}
+  .composer-hint.success{color:var(--role-inter);}
+  .composer-hint.error{color:var(--danger);}
+  .char-count{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-faint);}
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--border-soft);
+    padding:16px 22px;
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-faint);
+  }
+  footer .foot-main{color:var(--ink-dim);}
+  .foot-social{display:flex;justify-content:center;gap:12px;margin-bottom:8px;}
+  .social-link{
+    display:flex;align-items:center;justify-content:center;
+    width:32px;height:32px;border-radius:8px;
+    border:1px solid var(--border);
+    color:var(--ink-dim);
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .social-link:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  footer .foot-links{margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:10.5px;}
+  footer .foot-links a{color:var(--ink-faint);text-decoration:none;}
+  footer .foot-links a:hover{color:var(--gold);}
+  footer .foot-links span{margin:0 6px;color:var(--border);}
+
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;padding:14px;}
+    .board-list{max-height:220px;}
+    .topbar{grid-template-columns:auto 1fr auto;padding:12px 14px;}
+    .title{font-size:13px;}
+    .connect-group{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ARC</div>
+      <div class="brand-sub">TESTNET · CHAIN 5042002</div>
+    </div>
+    <div class="title-wrap">
+      <h1 class="title">ARC TESTNET COMMUNITY</h1>
+      <div class="title-rule"></div>
+    </div>
+    <div class="wallet-zone" id="walletZone"></div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="boardPanel">
+      <div class="board-head">
+        <p class="eyebrow">Leaderboard</p>
+        <h2>Top 10 XP</h2>
+      </div>
+      <ul class="board-list" id="boardList"></ul>
+    </section>
+
+    <section class="panel chat-col">
+      <div class="chat-head">
+        <h2>Community Feed</h2>
+        <span class="chat-count" id="chatCount">0 messages</span>
+      </div>
+      <div class="chat-feed" id="chatFeed"></div>
+      <div class="composer">
+        <div class="composer-row">
+          <textarea id="msgInput" placeholder="Connect your wallet to send a message…" maxlength="280" disabled rows="1"></textarea>
+          <button class="send-btn" id="sendBtn" disabled>
+            <span id="sendBtnLabel">Send</span>
+          </button>
+        </div>
+        <div class="composer-foot">
+          <span class="composer-hint" id="composerHint">Each message is an on-chain transaction · gas fee paid in testnet USDC · +1 XP</span>
+          <span class="char-count" id="charCount">0/280</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-social">
+      <a href="https://x.com/chantel59029778" target="_blank" rel="noopener" class="social-link" aria-label="X (Twitter)" title="X">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="https://t.me/@santoshi91" target="_blank" rel="noopener" class="social-link" aria-label="Telegram" title="Telegram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      </a>
+    </div>
+    <div class="foot-links">
+      <a href="https://testnet.arcscan.app" target="_blank" rel="noopener">Arc Testnet Explorer</a>
+      <span>·</span>
+      <a href="https://faucet.circle.com" target="_blank" rel="noopener">Faucet</a>
+      <span>·</span>
+      <a href="https://testnet.arcscan.app/address/0x0f6Df8F564de90ec5734BDC98c2e6a78f7c7Dc77" target="_blank" rel="noopener">Contract: 0x0f6D…Dc77</a>
+    </div>
+  </footer>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- Config ----------
+  var ARC = {
+    chainIdHex: '0x4cef52', // 5042002
+    chainName: 'Arc Testnet',
+    nativeCurrency: { name: 'USDC', symbol: 'USDC', decimals: 18 },
+    rpcUrls: ['https://rpc.testnet.arc.io'],
+    blockExplorerUrls: ['https://testnet.arcscan.app']
+  };
+  // Guestbook contract on Arc Testnet — every message is sent as an on-chain
+  // transaction to this address, gas paid in testnet USDC (the native gas
+  // currency of Arc Testnet, see ARC.nativeCurrency above).
+  var GUESTBOOK_CONTRACT = '0x0f6Df8F564de90ec5734BDC98c2e6a78f7c7Dc77';
+  // IMPORTANT — set this to the block number the ArcGuestbook contract was
+  // deployed at (open the contract on https://testnet.arcscan.app, the
+  // "Contract Creation" tx shows its block number). Arc has sub-second
+  // finality, so blocks accumulate very fast; scanning from block 0 would
+  // mean paging through the chain's *entire* history on every visitor's
+  // first load, which gets slower (and more likely to hit RPC limits)
+  // every day the app stays live. Leaving this at 0 still works, it's just
+  // wasteful. This is the single most important number to fill in below.
+  var GUESTBOOK_DEPLOY_BLOCK = 0;
+  // topic0 = keccak256("MessagePosted(address,uint256,string,uint256,uint256)")
+  // Used to read the full message + XP history straight from the blockchain
+  // via eth_getLogs.
+  var MESSAGE_POSTED_TOPIC0 = '0xb2d2a6009968c3c250ad6abf6a6625b7c7bb38d5d5ad21d9172212f97c357ccc';
+  var LAST_WALLET_KEY = 'arc-guestbook-last-wallet';
+  // Local cache keys — this is what makes chat history, XP and wallet
+  // recognition survive a disconnect or a full page reload even if the
+  // on-chain read is briefly unavailable.
+  var MESSAGES_CACHE_KEY = 'arc-guestbook-messages-cache';
+  var XP_CACHE_KEY = 'arc-guestbook-xp-cache';
+  // Last block height we've successfully scanned for MessagePosted logs.
+  // Persisted so every poll only asks the RPC for *new* blocks instead of
+  // re-downloading the entire chain history every 6s.
+  var LAST_BLOCK_KEY = 'arc-guestbook-last-block';
+  var MAX_MESSAGES_SHOWN = 60; // keeps at least the required last 30 messages remembered
+  var POLL_MS = 6000;
+  // Public RPC endpoints (including rpc.testnet.arc.io) cap how many blocks
+  // a single eth_getLogs call may span. We page through history in chunks
+  // instead of asking for fromBlock 0 -> latest in one shot, and shrink the
+  // chunk automatically if the node rejects a range as too large.
+  var LOG_CHUNK_SIZE = 4500;
+  var MIN_LOG_CHUNK_SIZE = 200;
+  var RPC_TIMEOUT_MS = 12000;
+  var RPC_MAX_RETRIES = 2;
+  // Same-origin Netlify Function (netlify/functions/messages.js), backed by
+  // Netlify Blobs — this is the guaranteed cross-visitor broadcast layer.
+  // It's what makes A's message actually show up in B's feed even if the
+  // on-chain eth_getLogs read is slow, rate-limited, or briefly failing.
+  var SHARED_API_URL = '/api/messages';
+
+  // ---------- Session state (wallet connection only) ----------
+  var session = {
+    provider: null,
+    providerName: '',
+    providerKind: null,
+    account: null,
+    correctChain: false
+  };
+
+  // ---------- Shared state ----------
+  // Primary source of truth is the blockchain, but every successful load is
+  // mirrored into localStorage so the feed, the leaderboard and each
+  // wallet's accumulated XP are shown instantly on reload/reconnect and are
+  // never lost even if eth_getLogs is briefly unreachable.
+  var shared = { messages: [], xp: {} };
+
+  // ---------- DOM refs ----------
+  var walletZone = document.getElementById('walletZone');
+  var boardList = document.getElementById('boardList');
+  var chatFeed = document.getElementById('chatFeed');
+  var chatCount = document.getElementById('chatCount');
+  var msgInput = document.getElementById('msgInput');
+  var sendBtn = document.getElementById('sendBtn');
+  var sendBtnLabel = document.getElementById('sendBtnLabel');
+  var composerHint = document.getElementById('composerHint');
+  var charCount = document.getElementById('charCount');
+  var DEFAULT_HINT = 'Each message is an on-chain transaction · gas fee paid in testnet USDC · +1 XP';
+
+  // ---------- Helpers ----------
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function shortAddr(addr){
+    if(!addr) return '';
+    return addr.slice(0,3) + '...' + addr.slice(-3);
+  }
+
+  // ---------- ABI encoding for ArcGuestbook.postMessage(string) ----------
+  // Selector = first 4 bytes of keccak256("postMessage(string)")
+  // = 0x6630f88f (precomputed, matches the ArcGuestbook.sol contract).
+  var POST_MESSAGE_SELECTOR = '6630f88f';
+  function toHex32(n){
+    return n.toString(16).padStart(64, '0');
+  }
+  function bytesToHex(bytes){
+    var hex = '';
+    for(var i=0;i<bytes.length;i++){ hex += bytes[i].toString(16).padStart(2,'0'); }
+    return hex;
+  }
+  function encodePostMessageCalldata(text){
+    var bytes = new TextEncoder().encode(text);
+    var dataHex = bytesToHex(bytes);
+    var padLen = (64 - (dataHex.length % 64)) % 64;
+    dataHex += '0'.repeat(padLen);
+    // offset (0x20) + length + ABI-padded string data
+    return '0x' + POST_MESSAGE_SELECTOR + toHex32(0x20) + toHex32(bytes.length) + dataHex;
+  }
+  function roleFor(xp){
+    xp = xp || 0;
+    if(xp < 100) return { label:'Novice', tier:'novice' };
+    if(xp < 1000) return { label:'Intermediate', tier:'inter' };
+    return { label:'Advanced', tier:'advanced' };
+  }
+  function fmtTime(ts){
+    var d = new Date(ts);
+    var pad = function(n){ return n<10 ? '0'+n : ''+n; };
+    return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  function getProvider(kind){
+    var eth = window.ethereum;
+    var multi = (eth && Array.isArray(eth.providers)) ? eth.providers : (eth ? [eth] : []);
+    if(kind === 'okx'){
+      if(window.okxwallet) return window.okxwallet;
+      var okxIn = multi.find(function(p){ return p.isOkxWallet || p.isOKExWallet; });
+      if(okxIn) return okxIn;
+      return null;
+    }
+    if(kind === 'metamask'){
+      var mm = multi.find(function(p){ return p.isMetaMask && !p.isOkxWallet; });
+      if(mm) return mm;
+      if(eth && eth.isMetaMask) return eth;
+      return null;
+    }
+    return null;
+  }
+
+  // ---------- JSON-RPC helper (public read, no wallet needed) ----------
+  // Wrapped with an abort timeout (public RPCs occasionally hang instead of
+  // erroring) and a couple of retries with backoff, since a single flaky
+  // request should never be able to blank out the community feed.
+  function rpcCallOnce(method, params){
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, RPC_TIMEOUT_MS) : null;
+    return fetch(ARC.rpcUrls[0], {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc:'2.0', id:1, method:method, params:params }),
+      signal: controller ? controller.signal : undefined
+    }).then(function(res){
+        if(timer) clearTimeout(timer);
+        return res.json();
+      })
+      .then(function(json){
+        if(json.error){
+          var err = new Error(json.error.message || 'RPC error');
+          err.rpcCode = json.error.code;
+          throw err;
+        }
+        return json.result;
+      })
+      .catch(function(err){
+        if(timer) clearTimeout(timer);
+        throw err;
+      });
+  }
+  function delay(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+  function rpcCall(method, params, retriesLeft){
+    if(retriesLeft === undefined) retriesLeft = RPC_MAX_RETRIES;
+    return rpcCallOnce(method, params).catch(function(err){
+      // Range/too-many-results errors are handled by the caller (it needs
+      // to shrink the chunk), so don't retry those here — just bubble up.
+      if(isRangeError(err) || retriesLeft <= 0) throw err;
+      return delay(600 * (RPC_MAX_RETRIES - retriesLeft + 1)).then(function(){
+        return rpcCall(method, params, retriesLeft - 1);
+      });
+    });
+  }
+  function isRangeError(err){
+    var msg = ((err && err.message) || '').toLowerCase();
+    return msg.indexOf('range') !== -1 || msg.indexOf('limit') !== -1 ||
+      msg.indexOf('too many') !== -1 || msg.indexOf('too large') !== -1 ||
+      msg.indexOf('exceed') !== -1 || msg.indexOf('10000') !== -1;
+  }
+
+  // ---------- ABI decoding for the MessagePosted event ----------
+  function readWord(hexNo0x, wordIndex){
+    var start = wordIndex * 64;
+    return hexNo0x.slice(start, start + 64);
+  }
+  function decodeMessagePostedLog(log){
+    var sender = '0x' + log.topics[1].slice(-40);
+    var messageId = parseInt(log.topics[2], 16);
+    var data = log.data.slice(2); // strip '0x'
+    var textOffsetBytes = parseInt(readWord(data, 0), 16);
+    var timestamp = parseInt(readWord(data, 1), 16);
+    var newXp = parseInt(readWord(data, 2), 16);
+    var textWordIndex = textOffsetBytes / 32;
+    var textLen = parseInt(readWord(data, textWordIndex), 16);
+    var textHex = data.slice((textWordIndex + 1) * 64, (textWordIndex + 1) * 64 + textLen * 2);
+    var bytes = new Uint8Array(textHex.length / 2);
+    for(var i=0;i<bytes.length;i++){ bytes[i] = parseInt(textHex.substr(i*2,2), 16); }
+    var text = new TextDecoder('utf-8').decode(bytes);
+    return {
+      addr: sender.toLowerCase(),
+      messageId: messageId,
+      text: text,
+      ts: timestamp * 1000,
+      xpAtSend: newXp,
+      txHash: log.transactionHash
+    };
+  }
+
+  // ---------- Local cache (persists across reload / disconnect / device) ----------
+  function loadLocalCache(){
+    try{
+      var m = JSON.parse(window.localStorage.getItem(MESSAGES_CACHE_KEY) || '[]');
+      var x = JSON.parse(window.localStorage.getItem(XP_CACHE_KEY) || '{}');
+      if(Array.isArray(m)) shared.messages = m;
+      if(x && typeof x === 'object') shared.xp = x;
+    }catch(e){ /* ignore corrupt cache */ }
+  }
+  function saveLocalCache(){
+    try{
+      var toStore = shared.messages.slice(-MAX_MESSAGES_SHOWN);
+      window.localStorage.setItem(MESSAGES_CACHE_KEY, JSON.stringify(toStore));
+      window.localStorage.setItem(XP_CACHE_KEY, JSON.stringify(shared.xp));
+    }catch(e){ /* storage unavailable — app still works in-memory */ }
+  }
+
+  // ---------- Cross-visitor sync ----------
+  // This app is a single static HTML file with no backend (deployed on
+  // Netlify), so the blockchain itself is the ONLY thing every visitor can
+  // read the same data from. There is no server-side shared storage here —
+  // every wallet's messages and XP are written on-chain (see sendMessage)
+  // and every visitor, on any device, reads the exact same log history
+  // straight from the RPC endpoint below. That on-chain read is what makes
+  // this a genuine shared community feed rather than a per-browser one.
+  // localStorage is only ever a personal, local cache for instant paint on
+  // reload — never the source of truth, and never shared between visitors.
+  //
+  // On top of that, this page also talks to a same-origin Netlify Function
+  // (SHARED_API_URL) backed by Netlify Blobs. That function is a small,
+  // always-available broadcast store: every visitor's browser polls it and
+  // every send posts to it, so a message is visible to every other visitor
+  // within one poll cycle even if the on-chain log read is briefly slow or
+  // failing. It never overrides the on-chain read — mergeIncomingMessages
+  // below de-dupes both sources by tx hash, and on-chain data (which has a
+  // real messageId) always wins once it arrives.
+  function fetchSharedMessages(){
+    return fetch(SHARED_API_URL, { method: 'GET' })
+      .then(function(res){ if(!res.ok) throw new Error('shared GET failed: ' + res.status); return res.json(); })
+      .then(function(data){
+        if(data && Array.isArray(data.messages)) mergeIncomingMessages(data.messages);
+        saveLocalCache();
+      })
+      .catch(function(err){
+        // Non-fatal: the feed still works from on-chain data + local cache.
+        console.warn('Shared broadcast layer unavailable:', err);
+      });
+  }
+  function postSharedMessage(msg){
+    return fetch(SHARED_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg })
+    })
+      .then(function(res){ if(!res.ok) throw new Error('shared POST failed: ' + res.status); return res.json(); })
+      .then(function(data){
+        if(data && Array.isArray(data.messages)) mergeIncomingMessages(data.messages);
+        saveLocalCache();
+        renderAll();
+      })
+      .catch(function(err){
+        // The message was still sent on-chain successfully — only the
+        // "broadcast to others right now" step failed. It will still show
+        // up for everyone once the on-chain read catches it.
+        console.warn('Could not broadcast message to shared layer:', err);
+      });
+  }
+
+  // Unified merge: combines any incoming list of messages (from on-chain
+  // logs, shared storage, or our own just-sent message) into shared state,
+  // de-duplicating by tx hash (or by address+timestamp+text when there's
+  // no hash yet) and always sorting oldest-first so every wallet's
+  // messages interleave in the order they were actually sent — not
+  // grouped by sender. Nothing already known is ever dropped, and no
+  // address's XP is ever regressed below what we already had.
+  function messageKey(m){
+    return m.txHash ? ('tx:' + m.txHash) : (m.addr + '|' + m.ts + '|' + m.text);
+  }
+  function mergeIncomingMessages(list){
+    var byKey = {};
+    shared.messages.forEach(function(m){ byKey[messageKey(m)] = m; });
+    list.forEach(function(m){
+      var k = messageKey(m);
+      var existing = byKey[k];
+      // Prefer the chain-confirmed version (has messageId) over a local-only stub.
+      if(!existing || (m.messageId !== undefined && existing.messageId === undefined)){
+        byKey[k] = m;
+      }
+    });
+    var merged = Object.keys(byKey).map(function(k){ return byKey[k]; })
+      .sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+    shared.messages = merged;
+
+    var xp = {};
+    merged.forEach(function(m){ xp[m.addr] = Math.max(xp[m.addr]||0, m.xpAtSend||0); });
+    Object.keys(shared.xp||{}).forEach(function(addr){
+      xp[addr] = Math.max(xp[addr]||0, shared.xp[addr]||0);
+    });
+    shared.xp = xp;
+  }
+
+  // ---------- Load chat history + XP straight from the contract ----------
+  function getLastScannedBlock(){
+    try{
+      var v = window.localStorage.getItem(LAST_BLOCK_KEY);
+      return v ? parseInt(v, 10) : -1;
+    }catch(e){ return -1; }
+  }
+  function setLastScannedBlock(n){
+    try{ window.localStorage.setItem(LAST_BLOCK_KEY, String(n)); }catch(e){}
+  }
+
+  // Fetch eth_getLogs for [fromBlock, toBlock] (inclusive, plain numbers),
+  // automatically splitting the range into smaller chunks whenever the RPC
+  // node rejects it as too large — this is what keeps the read working as
+  // the chain grows past whatever range limit rpc.testnet.arc.io enforces.
+  function getLogsInRange(fromBlock, toBlock, chunkSize){
+    if(fromBlock > toBlock) return Promise.resolve([]);
+    var span = toBlock - fromBlock + 1;
+    if(span <= chunkSize){
+      return rpcCall('eth_getLogs', [{
+        address: GUESTBOOK_CONTRACT,
+        fromBlock: '0x' + fromBlock.toString(16),
+        toBlock: '0x' + toBlock.toString(16),
+        topics: [MESSAGE_POSTED_TOPIC0]
+      }]).catch(function(err){
+        if(isRangeError(err) && chunkSize > MIN_LOG_CHUNK_SIZE){
+          // Node says the range/result set is too big — halve the chunk
+          // and retry this same span with smaller pages.
+          return getLogsInRange(fromBlock, toBlock, Math.max(MIN_LOG_CHUNK_SIZE, Math.floor(chunkSize / 2)));
+        }
+        throw err;
+      });
+    }
+    // Walk the range chunk by chunk, sequentially (public RPCs rate-limit
+    // bursts of parallel requests), collecting everything as we go.
+    var chunks = [];
+    for(var start = fromBlock; start <= toBlock; start += chunkSize){
+      chunks.push([start, Math.min(start + chunkSize - 1, toBlock)]);
+    }
+    var allLogs = [];
+    return chunks.reduce(function(p, range){
+      return p.then(function(){
+        return getLogsInRange(range[0], range[1], chunkSize).then(function(logs){
+          allLogs = allLogs.concat(logs);
+        });
+      });
+    }, Promise.resolve()).then(function(){ return allLogs; });
+  }
+
+  function loadOnChainState(){
+    return rpcCall('eth_blockNumber', []).then(function(latestHex){
+      var latest = parseInt(latestHex, 16);
+      var lastScanned = getLastScannedBlock();
+      var fromBlock = (lastScanned >= 0) ? (lastScanned + 1) : GUESTBOOK_DEPLOY_BLOCK;
+      if(fromBlock > latest){
+        return shared; // nothing new since last poll
+      }
+      var isFirstLoad = (lastScanned < 0);
+      if(isFirstLoad) markSyncingHistory(true);
+      return getLogsInRange(fromBlock, latest, LOG_CHUNK_SIZE).then(function(logs){
+        var decoded = [];
+        logs.forEach(function(log){
+          try{ decoded.push(decodeMessagePostedLog(log)); }
+          catch(e){ console.error('Skipping malformed log', e); }
+        });
+        decoded.sort(function(a,b){ return a.messageId - b.messageId; });
+        mergeIncomingMessages(decoded);
+        setLastScannedBlock(latest);
+        saveLocalCache();
+        return shared;
+      }).finally(function(){ if(isFirstLoad) markSyncingHistory(false); });
+    }).catch(function(err){
+      console.error('Could not read on-chain data:', err);
+      // Keep whatever we already have (local cache / previous state) —
+      // never wipe the feed just because one RPC call failed.
+      return shared;
+    });
+  }
+
+  var syncingHistory = false;
+  function markSyncingHistory(on){
+    syncingHistory = on;
+    if(chatCount) chatCount.textContent = on ? 'Syncing on-chain history…' : (shared.messages.length + ' messages');
+  }
+
+  // ---------- Rendering ----------
+  function renderWalletZone(){
+    if(!session.account){
+      walletZone.innerHTML =
+        '<div class="connect-group">' +
+          '<button class="btn" id="btnMetaMask"><span class="dot dot-metamask"></span>MetaMask</button>' +
+          '<button class="btn" id="btnOkx"><span class="dot dot-okx"></span>OKX Wallet</button>' +
+        '</div>';
+      document.getElementById('btnMetaMask').addEventListener('click', function(){ connectWallet('metamask'); });
+      document.getElementById('btnOkx').addEventListener('click', function(){ connectWallet('okx'); });
+      return;
+    }
+    var xp = shared.xp[session.account.toLowerCase()] || 0;
+    var role = roleFor(xp);
+    var statusClass = session.correctChain ? '' : 'warn';
+    walletZone.innerHTML =
+      '<div class="wallet-chip">' +
+        '<span class="chip-status ' + statusClass + '"></span>' +
+        '<span class="chip-text">' +
+          '<span class="chip-addr">' + shortAddr(session.account) + '</span>' +
+          '<span class="chip-meta">' + session.providerName + ' · ' + role.label + ' · ' + xp + ' XP</span>' +
+        '</span>' +
+        '<button class="chip-disconnect" id="btnDisconnect" title="Disconnect">✕</button>' +
+      '</div>';
+    document.getElementById('btnDisconnect').addEventListener('click', disconnectWallet);
+
+    if(!session.correctChain){
+      var warn = document.createElement('div');
+      warn.className = 'net-warning';
+      warn.innerHTML = '<b>Wrong network</b>Please switch to Arc Testnet to send messages.' +
+        '<button class="btn btn-primary" id="btnSwitch">Switch to Arc Testnet</button>';
+      walletZone.appendChild(warn);
+      document.getElementById('btnSwitch').addEventListener('click', function(){ ensureArcChain(session.provider); });
+    }
+  }
+
+  var CROWN_COLORS = ['#F0C15C','#D3DAE8','#D69A63']; // gold, silver, bronze
+  function crownIcon(color){
+    return '<svg viewBox="0 0 24 16" width="15" height="10">' +
+      '<path fill="' + color + '" d="M2 15h20l-1.7-8.6-5.3 4.2L12 4l-3 6.6-5.3-4.2L2 15z"/>' +
+      '<rect x="2" y="14.2" width="20" height="1.8" rx="0.9" fill="' + color + '"/>' +
+      '</svg>';
+  }
+  function renderBoard(){
+    var entries = Object.keys(shared.xp).map(function(addr){
+      return { addr: addr, xp: shared.xp[addr] };
+    }).sort(function(a,b){ return b.xp - a.xp; }).slice(0,10);
+
+    if(entries.length === 0){
+      boardList.innerHTML = '<li class="board-empty">No one on the leaderboard yet.<br>Be the first to post!</li>';
+      return;
+    }
+    boardList.innerHTML = entries.map(function(e, i){
+      var role = roleFor(e.xp);
+      var rankClass = i===0?'r1':(i===1?'r2':(i===2?'r3':''));
+      var crownHtml = (i < 3) ? ('<span class="crown">' + crownIcon(CROWN_COLORS[i]) + '</span>') : '<span class="crown"></span>';
+      return (
+        '<li class="board-row">' +
+          crownHtml +
+          '<span class="rank ' + rankClass + '">' + (i+1) + '</span>' +
+          '<span class="board-info">' +
+            '<div class="board-addr">' + shortAddr(e.addr) + '</div>' +
+            '<span class="role-pill ' + role.tier + '"><span class="role-dot ' + role.tier + '"></span>' + role.label + '</span>' +
+          '</span>' +
+          '<span class="board-xp">' + e.xp + '</span>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function renderFeed(){
+    var all = shared.messages.slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+    var lastN = all.slice(-MAX_MESSAGES_SHOWN);
+    if(!syncingHistory) chatCount.textContent = all.length + ' messages';
+    if(lastN.length === 0){
+      chatFeed.innerHTML = '<div class="feed-empty">📜<div>The feed is empty.<br>Connect your wallet and leave the first message.</div></div>';
+      return;
+    }
+    var atBottom = (chatFeed.scrollTop + chatFeed.clientHeight) >= (chatFeed.scrollHeight - 30);
+    chatFeed.innerHTML = lastN.map(function(m){
+      var role = roleFor(m.xpAtSend);
+      var mine = session.account && m.addr === session.account.toLowerCase();
+      var sigLine = m.txHash
+        ? '<span class="ok-tag">✓ sent</span> · tx: <a href="' + ARC.blockExplorerUrls[0] + '/tx/' + m.txHash + '" target="_blank" rel="noopener">' + escapeHtml(m.txHash.slice(0,10) + '…') + '</a>'
+        : '<span class="ok-tag">✓ sent</span>';
+      return (
+        '<div class="entry' + (mine ? ' mine' : '') + '">' +
+          '<div class="stamp ' + role.tier + '">' + escapeHtml(shortAddr(m.addr).slice(0,3)) + '</div>' +
+          '<div class="entry-body">' +
+            '<div class="entry-top">' +
+              '<span class="entry-addr ' + role.tier + '">' + shortAddr(m.addr) + '</span>' +
+              '<span class="role-pill ' + role.tier + '"><span class="role-dot ' + role.tier + '"></span>' + role.label + '</span>' +
+              '<span class="entry-time">' + fmtTime(m.ts) + '</span>' +
+            '</div>' +
+            '<div class="entry-text">' + escapeHtml(m.text) + '</div>' +
+            '<div class="entry-sig">' + sigLine + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    if(atBottom){ chatFeed.scrollTop = chatFeed.scrollHeight; }
+  }
+
+  function renderAll(){
+    renderWalletZone();
+    renderBoard();
+    renderFeed();
+    updateComposerState();
+  }
+
+  function updateComposerState(){
+    var canSend = !!(session.account && session.correctChain);
+    msgInput.disabled = !canSend;
+    msgInput.placeholder = canSend ? 'Type your message…' : (session.account ? 'Please switch to Arc Testnet…' : 'Connect your wallet to send a message…');
+    sendBtn.disabled = !canSend || msgInput.value.trim().length === 0;
+  }
+
+  // ---------- Wallet connect flow ----------
+  function connectWallet(kind){
+    var provider = getProvider(kind);
+    var label = kind === 'okx' ? 'OKX Wallet' : 'MetaMask';
+    if(!provider){
+      showInstallHint(kind);
+      return;
+    }
+    var clickedBtn = document.getElementById(kind === 'okx' ? 'btnOkx' : 'btnMetaMask');
+    if(clickedBtn){ clickedBtn.disabled = true; clickedBtn.innerHTML = 'Opening wallet…'; }
+
+    provider.request({ method: 'eth_requestAccounts' })
+      .then(function(accounts){
+        if(!accounts || accounts.length === 0) throw new Error('No accounts were authorized.');
+        session.provider = provider;
+        session.providerName = label;
+        session.account = accounts[0];
+        session.providerKind = kind;
+        bindProviderEvents(provider);
+        try{ window.localStorage.setItem(LAST_WALLET_KEY, kind); }catch(e){}
+        return ensureArcChain(provider);
+      })
+      .then(function(){
+        return loadOnChainState();
+      })
+      .then(function(){
+        renderAll();
+      })
+      .catch(function(err){
+        console.error(err);
+        var msg = (err && err.code === 4001)
+          ? 'You rejected the connection in ' + label + '.'
+          : 'Could not connect ' + label + '. Please try again.';
+        composerHint.textContent = msg;
+        composerHint.className = 'composer-hint error';
+        renderAll();
+      });
+  }
+
+  function showInstallHint(kind){
+    var url = kind === 'okx' ? 'https://www.okx.com/web3' : 'https://metamask.io/download/';
+    var label = kind === 'okx' ? 'OKX Wallet' : 'MetaMask';
+    var old = document.querySelector('.install-hint');
+    if(old) old.remove();
+    var hint = document.createElement('div');
+    hint.className = 'install-hint';
+    hint.innerHTML = 'No <b>' + label + '</b> extension detected in your browser.<br><a href="' + url + '" target="_blank" rel="noopener">Install ' + label + ' →</a>';
+    walletZone.style.position = 'relative';
+    walletZone.appendChild(hint);
+    setTimeout(function(){ hint.remove(); }, 6000);
+  }
+
+  function ensureArcChain(provider){
+    return provider.request({ method: 'eth_chainId' })
+      .then(function(chainId){
+        if(chainId && chainId.toLowerCase() === ARC.chainIdHex){
+          session.correctChain = true;
+          return true;
+        }
+        return provider.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: ARC.chainIdHex }]
+        }).then(function(){
+          session.correctChain = true;
+          return true;
+        }).catch(function(switchErr){
+          if(switchErr && switchErr.code === 4902){
+            return provider.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: ARC.chainIdHex,
+                chainName: ARC.chainName,
+                nativeCurrency: ARC.nativeCurrency,
+                rpcUrls: ARC.rpcUrls,
+                blockExplorerUrls: ARC.blockExplorerUrls
+              }]
+            }).then(function(){
+              session.correctChain = true;
+              return true;
+            }).catch(function(addErr){
+              console.error(addErr);
+              session.correctChain = false;
+              return false;
+            });
+          }
+          console.error(switchErr);
+          session.correctChain = false;
+          return false;
+        });
+      })
+      .catch(function(err){
+        console.error(err);
+        session.correctChain = false;
+        return false;
+      });
+  }
+
+  function bindProviderEvents(provider){
+    if(!provider.on) return;
+    provider.on('accountsChanged', function(accounts){
+      if(!accounts || accounts.length === 0){
+        disconnectWallet();
+      } else {
+        session.account = accounts[0];
+        renderAll();
+      }
+    });
+    provider.on('chainChanged', function(chainId){
+      session.correctChain = (chainId && chainId.toLowerCase() === ARC.chainIdHex);
+      renderAll();
+    });
+  }
+
+  function disconnectWallet(){
+    // Only the active wallet session is cleared. Message history, the
+    // leaderboard and each wallet's accumulated XP stay in shared/local
+    // cache, so everything is still shown right away on reconnect/reload.
+    session.provider = null;
+    session.providerName = '';
+    session.providerKind = null;
+    session.account = null;
+    session.correctChain = false;
+    try{ window.localStorage.removeItem(LAST_WALLET_KEY); }catch(e){}
+    composerHint.textContent = DEFAULT_HINT;
+    composerHint.className = 'composer-hint';
+    renderAll();
+  }
+
+  // ---------- Silently reconnect a previously used wallet ----------
+  function tryAutoReconnect(){
+    var kind;
+    try{ kind = window.localStorage.getItem(LAST_WALLET_KEY); }catch(e){ kind = null; }
+    if(!kind) return Promise.resolve();
+    var provider = getProvider(kind);
+    if(!provider) return Promise.resolve();
+    return provider.request({ method: 'eth_accounts' })
+      .then(function(accounts){
+        if(!accounts || accounts.length === 0) return; // wallet no longer authorized, don't force a popup
+        session.provider = provider;
+        session.providerName = kind === 'okx' ? 'OKX Wallet' : 'MetaMask';
+        session.providerKind = kind;
+        session.account = accounts[0];
+        bindProviderEvents(provider);
+        return ensureArcChain(provider);
+      })
+      .catch(function(){ /* silently ignore — user can still connect manually */ });
+  }
+
+  // ---------- Sending a message ----------
+  function sendMessage(){
+    var text = msgInput.value.trim();
+    if(!text || !session.account || !session.provider) return;
+
+    if(!session.correctChain){
+      composerHint.textContent = 'Please switch to Arc Testnet before sending.';
+      composerHint.className = 'composer-hint error';
+      return;
+    }
+
+    sendBtn.disabled = true;
+    msgInput.disabled = true;
+    sendBtnLabel.textContent = 'Waiting for wallet…';
+    composerHint.textContent = 'Please confirm the transaction (gas fee paid in testnet USDC) in ' + session.providerName + '…';
+    composerHint.className = 'composer-hint pending';
+
+    // The message is sent as an on-chain transaction calling
+    // ArcGuestbook.postMessage(string). Arc Testnet's native gas currency
+    // is USDC (see ARC.nativeCurrency), so the wallet must hold testnet
+    // USDC to pay gas for this transaction.
+    var txParams = {
+      from: session.account,
+      to: GUESTBOOK_CONTRACT,
+      value: '0x0',
+      data: encodePostMessageCalldata(text)
+    };
+
+    session.provider.request({
+      method: 'eth_sendTransaction',
+      params: [txParams]
+    }).then(function(txHash){
+      // The wallet accepted and submitted the transaction — the gas fee in
+      // testnet USDC has been signed for, so the message is treated as
+      // sent successfully right away. It's saved to local cache and shown
+      // in the feed immediately, and will later be reconciled with the
+      // authoritative on-chain record (see scheduleConfirmationRefresh).
+      var addr = session.account.toLowerCase();
+      var newXp = (shared.xp[addr] || 0) + 1;
+      mergeIncomingMessages([{
+        addr: addr,
+        text: text,
+        ts: Date.now(),
+        xpAtSend: newXp,
+        txHash: txHash || '',
+        local: true
+      }]);
+      saveLocalCache();
+      msgInput.value = '';
+      composerHint.textContent = 'Message sent successfully! (gas fee paid in testnet USDC)';
+      composerHint.className = 'composer-hint success';
+      updateCharCount();
+      renderAll();
+      // Broadcast to the shared layer right away so other visitors see it
+      // on their very next poll — don't make them wait on the on-chain
+      // read, which can lag behind a fresh transaction by a block or two.
+      postSharedMessage({ addr: addr, text: text, ts: Date.now(), xpAtSend: newXp, txHash: txHash || '' });
+      // scheduleConfirmationRefresh re-reads on-chain state repeatedly for
+      // ~30s to reconcile our optimistic entry with the confirmed
+      // on-chain one (real messageId, exact block time).
+      scheduleConfirmationRefresh();
+    }).catch(function(err){
+      console.error(err);
+      var msg = (err && err.code === 4001)
+        ? 'You rejected the transaction in your wallet. Message not sent.'
+        : ((err && /insufficient/i.test(err.message || '')) ? 'Your wallet does not have enough testnet USDC to pay gas. Use the faucet to get more.' : 'Something went wrong sending the transaction. Please try again.');
+      composerHint.textContent = msg;
+      composerHint.className = 'composer-hint error';
+    }).finally(function(){
+      sendBtnLabel.textContent = 'Send';
+      msgInput.disabled = !(session.account && session.correctChain);
+      updateComposerState();
+    });
+  }
+
+  // After sending, re-check the chain a few times over ~30s to catch the
+  // moment the transaction is actually mined (testnet block times can be a
+  // few seconds) and reconcile with the authoritative on-chain record.
+  function scheduleConfirmationRefresh(){
+    var attempts = 0;
+    var timer = setInterval(function(){
+      attempts++;
+      loadOnChainState().then(function(){
+        renderAll();
+        if(attempts >= 6) clearInterval(timer);
+      });
+    }, 5000);
+  }
+
+  // ---------- Composer wiring ----------
+  function updateCharCount(){
+    charCount.textContent = msgInput.value.length + '/280';
+  }
+  msgInput.addEventListener('input', function(){
+    updateCharCount();
+    updateComposerState();
+    msgInput.style.height = 'auto';
+    msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+  });
+  msgInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      if(!sendBtn.disabled) sendMessage();
+    }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+
+  // ---------- Polling: periodically re-read on-chain data ----------
+  function poll(){
+    Promise.all([fetchSharedMessages(), loadOnChainState()]).then(renderAll);
+  }
+  setInterval(poll, POLL_MS);
+
+  // ---------- Init ----------
+  function init(){
+    // 1) Load the local cache first so the feed, leaderboard and wallet
+    //    XP appear instantly — even before any network request finishes,
+    //    and even if the RPC endpoint is briefly unreachable.
+    loadLocalCache();
+    renderAll();
+    // 2) Pull the shared broadcast feed (fast, always-on) and the
+    //    authoritative on-chain history (source of truth for XP/messageId)
+    //    in parallel — every visitor ends up seeing the same merged feed.
+    Promise.all([fetchSharedMessages(), loadOnChainState()]).then(function(){
+      renderAll();
+      // 3) Silently reconnect the last-used wallet so returning visitors
+      //    don't need to click connect again.
+      return tryAutoReconnect();
+    }).then(renderAll);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
